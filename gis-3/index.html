@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Peta Pencegahan Tsunami - Palabuhanratu</title>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css"/>
+  <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+</head>
+<body>
+  <h2>Peta Titik Pencegahan Tsunami - Palabuhanratu</h2>
+  <p><b>Map 1:</b> Web Mercator (EPSG:3857)</p>
+  <div id="map1" style="height:400px;"></div>
+  <p><b>Map 2:</b> EPSG:4326</p>
+  <div id="map2" style="height:400px; margin-top:20px;"></div>
+
+  <script>
+    // Peta 1 - Web Mercator (default)
+    var map1 = L.map('map1').setView([-7.015, 106.555], 14);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: "© OpenStreetMap contributors"
+    }).addTo(map1);
+
+    // Peta 2 - EPSG:4326
+    var map2 = L.map('map2', {
+      crs: L.CRS.EPSG4326,
+      center: [-7.015, 106.555],
+      zoom: 14
+    });
+    L.tileLayer.wms("https://ows.terrestris.de/osm/service?", {
+      layers: 'OSM-WMS',
+      format: 'image/png',
+      transparent: false,
+      version: '1.1.1',
+      attribution: "© terrestris OSM WMS"
+    }).addTo(map2);
+
+    // Load GeoJSON eksternal
+    fetch("tsunami_palabuhanratu.geojson")
+      .then(res => res.json())
+      .then(data => {
+        // Tambahkan ke Map 1
+        L.geoJSON(data, {
+          onEachFeature: function (feature, layer) {
+            layer.bindPopup(feature.properties.name);
+          }
+        }).addTo(map1);
+
+        // Tambahkan ke Map 2
+        L.geoJSON(data, {
+          onEachFeature: function (feature, layer) {
+            layer.bindPopup(feature.properties.name);
+          }
+        }).addTo(map2);
+      });
+  </script>
+</body>
+</html>
